@@ -1,5 +1,5 @@
 # Server HANDOFF
-Last loaded: 2026-05-11 16:13 
+Last loaded: 2026-06-21 17:41 
 
 ## Homelab Hub
   https://notion.so/323f686372de81639307e15d1379e323
@@ -38,13 +38,6 @@ Last loaded: 2026-05-11 16:13
   WiFi BSSID flap — RESOLVED (2026-04-30). BSSID pinned to F0:72:EA:54:F9:8D, roaming between pucks eliminated. NEW ISSUE: disconnects still occur (reason=3/4, locally_generated=1, 71 in 24h) — link stability investigation needed.
   HA skill hang — Bob hung on first HA query (2+ min, no response). Cause unknown.
   bosGame MCP config — needs uv install + claude_desktop_config.json
-
-## Recent Changes (2026-05-12)
-- **cron-doc-drift-check fix**: `regen-cron-doc.py` had two bugs causing hourly false-positive pings:
-  1. Volatile timestamp (`datetime.now()`) in generated output
-  2. Volatile runtime fields (`last_run_at`, `last_status`, `runs completed`) included in output — these change every cron run
-  
-  Removed both. `CRON.md` now only contains static job configuration. Script: `~/.hermes/scripts/regen-cron-doc.py`.
 
 ## Before Starting Any Task
 1. Read ~/ACERSERVER.md — server map, active projects, recent activity

@@ -241,3 +241,4 @@ EOF
 - **Putting procedural knowledge in L1** → belongs in skills or wiki concepts
 - **Forgetting to commit L2/wiki changes** → violates Rule #2 (git as source of truth)
 - **Creating wiki orphans** → merge into existing pages instead
+- **Add fails at 100% — recovery pattern:** When `memory(action='add')` returns "would exceed limit", IMMEDIATELY issue a single batched `memory(operations=[...])` call that both removes/shortens stale entries AND adds the new entry — all in one atomic call. Do NOT try to add first, fail, then clean up in a separate call. The batch approach works because the limit is checked against the FINAL result.

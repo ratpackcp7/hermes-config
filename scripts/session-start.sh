@@ -33,11 +33,13 @@ def extract_text(blocks):
             lines.append(text.strip())
     return lines
 
+notion_status = "ok"
 try:
     homelab = notion_get(f"blocks/{HOMELAB_PAGE_ID}/children?page_size=50")
     lines = extract_text(homelab)
     summary = "\n".join(f"  {l}" for l in lines[:30])
 except Exception as e:
+    notion_status = "fail"
     summary = f"  (Notion fetch failed: {e})"
 
 now = datetime.now().strftime("%Y-%m-%d %H:%M %Z")
@@ -60,8 +62,12 @@ Last loaded: {now}
 - When done: run session-save.sh with a summary of what you did
 """
 
-with open(HANDOFF_PATH, "w") as f:
-    f.write(handoff)
+handoff_updated = True
+try:
+    with open(HANDOFF_PATH, "w") as f:
+        f.write(handoff)
+except Exception:
+    handoff_updated = False
 
 print(handoff)
 
@@ -115,3 +121,17 @@ try:
             print(f"\n⚠️  WARNING: No gateway config entry found in L1 memory")
 except Exception as e:
     print(f"\n(Config freshness check skipped: {e})")
+
+# Emit machine-parseable startup bundle (unless called recursively)
+if "--no-bundle-recurse" not in sys.argv:
+    _scripts_dir = os.path.dirname(os.path.abspath(__file__))
+    if _scripts_dir not in sys.path:
+        sys.path.insert(0, _scripts_dir)
+    from bob_startup_bundle import build_bundle_json, build_injection_text, emit_json_block
+
+    _bundle = build_bundle_json(
+        notion_status=notion_status,
+        handoff_updated=handoff_updated,
+    )
+    print(emit_json_block(_bundle))
+

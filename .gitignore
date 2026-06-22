@@ -43,3 +43,22 @@ sessions/
 skills/.bundled_manifest
 skills/.hub/
 cron/
+
+# Bob/Hermes runtime artifacts (generated — do not block dispatch)
+.hermes_history
+.restart_last_processed.json
+.update_check
+interrupt_debug.log
+kanban.db.init.lock
+feishu_seen_message_ids.json
+models.json
+ollama_cloud_models_cache.json
+provider_models_cache.json
+cache/
+data/
+image_cache/
+memories/*.lock
+skills/.curator_state
+skills/.dispatch-registry.json
+skills/.usage.json
+skills/.usage.json.lock
