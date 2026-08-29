@@ -1,0 +1,9 @@
+{
+  "default_build_agent": "cursor",
+  "escalation_agent": "pi",
+  "legacy_agents": ["oc"],
+  "required_skills": ["bob-safety-rules", "build-dispatch"],
+  "router_bin": "/home/chris/bin/bob-dispatch",
+  "scratchpad": "/home/chris/bob-scratchpad.md",
+  "lessons": "/home/chris/bob-lessons.md"
+}
