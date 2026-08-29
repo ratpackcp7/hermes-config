@@ -1,109 +1,70 @@
 ---
 name: skill-builder-specialized-agents
-description: Guides agents through creating, validating, and routing repository-native skills and specialized agents. Use when a reusable workflow needs a new skill, an existing skill needs structural validation, or Bob needs a bounded pre-dispatch contract.
+description: Use when creating, validating, and routing reusable Hermes skills and bounded specialist contracts.
+category: devops
+status: active
 ---
 
 # Skill Builder and Specialized Agents
 
-## Overview
-
-Create skills only when a procedure will recur, then validate the skill and any specialist dispatch before use. Bob remains the orchestrator; this skill produces source artifacts and contracts but does not install them or authorize runtime changes.
-
-## When to Use
-
-- A workflow will recur and general project instructions are insufficient.
-- An existing skill needs maintenance or deterministic validation.
-- Bob needs a specialist for a bounded build, review, audit, or authoring task.
-- Bob receives a request to create or validate Hermes skills, create specialized agents, build routing contracts, package skills, or update this tooling.
-- Do not create a skill for one-off facts, session progress, or generic advice.
-- Do not use this source package to edit live Hermes configuration or dispatch directly.
+Create a skill only for a recurring procedure. Bob owns the bounded spec, route,
+validation, and evaluation; authoring does not install, activate, or grant
+runtime authority.
 
 ## Workflow
 
-1. Decide whether the need is procedural and likely to recur on at least five similar tasks. Keep knowledge in the wiki and task-specific state in a SPEC or handoff.
-2. Classify the request with `scripts/route-skill-agent.sh`. Matched non-trivial work must return `SPEC_FIRST` until an existing SPEC and assigned worktree are supplied.
-3. When classification returns `ROUTED`, load `agents/skill-agent-builder.md` and preserve its Bob/orchestrator boundary in the SPEC and dispatch contract.
-4. Preview generation with `scripts/create-skill-agent.sh`. Supply a concrete purpose, trigger, and scope. Add `--agent-name` only when a reusable specialist role is needed.
-5. Review the preview. Run again with `--go` only inside the assigned source worktree.
-6. Strictly validate each created `SKILL.md` and specialist definition with `scripts/validate-skill-agent.sh`.
-7. Preview and create the distributable archive with `scripts/package-skill.sh`; it excludes bytecode and refuses overwrite.
-8. Copy `templates/dispatch-contract.md` to a task-owned location and replace every placeholder. Validate it before handing the task to any agent.
-9. Dispatch according to the validated `NEXT:` route: Cursor for builds, Pi/Codex for escalation/review/audit, and OpenCode only when Chris explicitly requests it.
-10. Save the creation report. Activation or installation is a separate rollout requiring its own authority and runtime verification.
+1. Decide whether the procedure recurs; keep one-off facts in the wiki or task
+   handoff.
+2. Classify with `scripts/route-skill-agent.sh`. Non-trivial work is
+   `SPEC_FIRST` until an approved spec and assigned worktree exist.
+3. Load `agents/skill-agent-builder.md` and preserve Bob's orchestrator boundary.
+4. Preview with `scripts/create-skill-agent.sh`, review output, then use `--go`
+   only in the assigned source worktree.
+5. Validate every skill, specialist definition, and dispatch contract with
+   `scripts/validate-skill-agent.sh`.
+6. Package only after validation; activation is a separate rollout boundary.
+7. Route through Bob's policy router -> `agent-dispatch` facade -> CP7
+   bridge/harness. Resolve model and effort from dispatch defaults/live OMP
+   catalog; do not add provider-specific policy to a skill.
+8. Save the creation report with exact validation evidence.
 
-### Bob's orchestration boundary
+## Canonical contract
 
-- Bob decides whether a skill or specialist is appropriate, owns the SPEC, selects the route, and evaluates the result.
-- Skill authoring creates reusable instructions and validation artifacts; it does not execute the task those instructions describe.
-- Agent dispatch transfers a validated, bounded contract to a specialist; it does not grant new authority.
-- Direct execution is limited to explicitly classified quick/read-only work or work already authorized by a controlling SPEC.
+Use the same schema as `create-task-spec`: Objective, Context, Requirements,
+Acceptance, Safety, Failure Tests, Reporting, and Stop Conditions. Name exact
+files, workspace, task id, verification commands, and forbidden actions. Do not
+create a second template or alternate heading vocabulary.
 
-### Commands
+## Bob boundary
 
-Classify a request without dispatching:
-
-```bash
-scripts/route-skill-agent.sh \
-  --request "Create a Hermes skill for repeated audit checks" \
-  --spec /absolute/path/to/approved-spec.md \
-  --workspace /absolute/path/to/assigned/worktree
-```
-
-`ROUTED` selects `skill-agent-builder` and prints a dry-run Bob handoff. `SPEC_FIRST` requires a bounded SPEC. `GENERIC` leaves unrelated work on the normal route. `STOP_UNSAFE` requires explicit approval.
-
-Preview a new skill and specialist:
-
-```bash
-skills/skill-builder-specialized-agents/scripts/create-skill-agent.sh \
-  --root /path/to/agent-skills --name example-skill \
-  --purpose "validate example deployment plans" \
-  --trigger "a deployment plan needs deterministic review" \
-  --scope "source documentation and fixture files only" \
-  --agent-name example-plan-reviewer
-```
-
-After reviewing the preview, repeat the same command with `--go`. Validate outputs:
-
-```bash
-skills/skill-builder-specialized-agents/scripts/validate-skill-agent.sh \
-  --skill /path/to/agent-skills/skills/example-skill/SKILL.md
-```
-
-Validate a dispatch contract:
-
-```bash
-skills/skill-builder-specialized-agents/scripts/validate-skill-agent.sh \
-  --contract /absolute/path/to/dispatch-contract.md
-```
-
-## Common Rationalizations
-
-| Rationalization | Reality |
-|---|---|
-| “Bob can infer the missing details.” | Inference at dispatch time is the source of scope drift; contracts must name the action, target, outcome, and boundaries. |
-| “The current skill loader accepts it.” | Loader acceptance proves discoverability, not safety or procedural quality. Run the strict validator. |
-| “Installing it now is part of testing.” | Source validation and runtime activation are separate risk boundaries. Activation needs separate authority. |
-| “A restart is harmless.” | Restarting a live agent changes active sessions and is production-impacting on acerserver. |
-
-## Red Flags
-
-- The objective is “improve,” “handle,” or “fix” without a named target and outcome.
-- A non-trivial task has no existing SPEC path.
-- A contract contains an unapproved production-impacting instruction.
-- The same text mixes Bob orchestration, authoring, dispatch, and execution responsibilities.
-- A generator would overwrite an existing skill or specialist.
-- Validation passes only because required sections are empty or contain placeholders.
+- Bob decides whether a reusable skill is appropriate and evaluates the result.
+- Skill authoring creates source artifacts; it does not execute their described
+  task or activate live Hermes.
+- A dispatched specialist receives only a validated, bounded contract.
+- Direct work is limited to explicitly classified safe read-only or quick work.
+- Push, merge, release, deployment, restart, reset, destructive cleanup, tmux
+  termination, sudo, credentials, live-data changes, and protected runtime
+  edits are STOP gates.
 
 ## Verification
 
-- [ ] Generator dry-run creates no files and prints the exact `--go` command.
-- [ ] Request classifier routes skill/agent work to `skill-agent-builder`, leaves unrelated work generic, and never dispatches.
-- [ ] Packaged `agents/skill-agent-builder.md` is byte-identical to the canonical repository agent definition.
-- [ ] Generated skill and agent definitions pass strict validation.
-- [ ] All repository skills pass compatibility validation.
-- [ ] Vague, missing-SPEC, unsafe, mismatched-name, overwrite, and placeholder-SPEC fixtures fail for the intended reasons.
-- [ ] Unsafe SKILL.md, specialized-agent, and AGENTS.md instructions fail validation.
-- [ ] External generator roots and archive output paths fail without creating files.
-- [ ] Every executable under `scripts/` is Bash with `set -e`.
-- [ ] No live Hermes/Bob file or process changed.
-- [ ] Creation report lists changed files, verification, remaining risks, and stop reason.
+Confirm dry runs create no files, classifiers do not dispatch unexpectedly,
+required sections contain real content, validators pass, and generated archives
+exclude bytecode and refuse overwrite. Report `REQUESTED`, `LAUNCHED`,
+`EXECUTED`, `COMPLETED`, or `BLOCKED` from direct evidence.
+
+## Overview
+
+This skill governs reusable skill authoring and bounded dispatch contracts.
+
+## When to Use
+
+Use when a workflow recurs or an existing skill needs deterministic maintenance.
+
+## Common Rationalizations
+
+Generator output is not validation, and validation is not activation.
+
+## Red Flags
+
+Placeholder sections, overwrite attempts, scope mixing, or missing worktree.

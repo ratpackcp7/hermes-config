@@ -1,56 +1,45 @@
 ---
 name: oc-dispatch
-description: "LEGACY: OpenCode OCSPEC dispatch (sidelined 2026-06-15). Use build-dispatch + bob-dispatch for all new work."
+description: Use when interpreting a legacy OpenCode compatibility pointer; never active default routing.
 category: devops
 deprecated: true
 ---
 
 # OC Dispatch — Legacy Pointer
 
-> **SIDELINED (2026-06-15).** Do not use as default.
+This skill is retained for historical compatibility only. It cannot direct active
+execution. Current work uses `build-dispatch`, `create-task-spec`, and the
+canonical Bob-specific policy router -> `agent-dispatch` facade -> CP7
+bridge/harness path.
 
-## Use instead
+Use this path only when Chris explicitly requests the legacy OpenCode runtime.
+Do not infer that request from an OCSPEC label. Preserve the canonical spec
+schema and all fail-closed safety gates even for compatibility work.
 
-1. Load **`build-dispatch`** — Cursor-first routing policy.
-2. Validate and write specs with **`create-task-spec`**.
-3. Dispatch via **`/home/chris/bin/bob-dispatch`** (never raw `cursorl`/`pi-task`).
-4. Monitor with **`dispatch-cursor`** or **`dispatch-pie`**.
-5. Close out with **`closeout-feedback-loop`**.
+Historical wrappers and incident notes remain in the archived references. They
+are evidence only, not current commands. Do not restart services, mutate live
+Hermes, bypass validation, or use a dirty workspace.
 
-**Wiki:** `/home/chris/wiki/runbooks/bob-build-agent-routing.md`  
-**Registry:** `/home/chris/.hermes/skills/.dispatch-registry.json`
+## Overview
 
-## Current routing
+This deprecated pointer cannot direct active execution.
 
-| Task | Agent | Command |
-|------|-------|---------|
-| Build | Cursor (default) | `bob-dispatch build --spec PATH --workspace PATH` |
-| Review / audit | Pi | `bob-dispatch review\|audit --spec PATH` |
-| OC (Chris explicit only) | Legacy | `bob-dispatch build --agent oc --legacy-oc ...` or historical `oc-feed.sh` |
+## When to Use
 
-## OCSPEC forms (Telegram)
+Use only when Chris explicitly names the legacy compatibility runtime.
 
-```text
-OCSPEC <task-id>
-<full markdown spec>
-```
+## Workflow
 
-```text
-OCSPEC-SHORT <task-id>
-objective: ...
-files: ...
-acceptance: ...
-```
+Redirect active work to the canonical OMP route.
 
-Bob expands short form → writes spec → dispatches with path pointer only.
+## Common Rationalizations
 
-## Historical OC wrappers (not canonical)
+An ingress label does not select a runtime.
 
-- `/home/chris/cp7-bridge/scripts/oc-feed.sh`
-- `/home/chris/cp7-bridge/scripts/oc-dispatch-with-ntfy.sh`
+## Red Flags
 
-Use only when Chris **explicitly** requests OpenCode.
+New legacy commands, bypassed validation, or live-checkout edits.
 
-## Full historical skill body
+## Verification
 
-Archived under `/home/chris/swap/bob-production-routing-batch-20260616T154342Z/backups/.hermes/skills/oc-dispatch/SKILL.md`
+Confirm the request is explicit and the canonical safety contract remains.

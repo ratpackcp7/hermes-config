@@ -1,93 +1,73 @@
 ---
 name: update-scratchpad
-description: Maintain ~/bob-scratchpad.md as Bob's single active-task state file across sessions.
+description: Use when maintaining Bob's single active-task state across dispatch sessions.
 category: devops
 status: active
 ---
 
 # Update Scratchpad
 
-## When to use
+The scratchpad is current task state, not a second spec. Store an absolute spec
+path and concise status; keep requirements and routing policy in the canonical
+spec and active skills.
 
-- Session start (read-only check first)
-- After `create-task-spec` writes a spec → status `spec_ready`
-- **When `--task-id` is provided to `bob-dispatch`:** scratchpad is updated AUTOMATICALLY by the router. No manual update needed for dispatch lifecycle events.
-- **When `--task-id` is NOT provided:** scratchpad is NOT updated by the router (warning emitted). Bob must update manually if needed.
-- Before `dispatch-cursor` or `dispatch-pie` → status `dispatching` (only if not using `--task-id`)
-- During monitor → update `blockers` or `monitor` paths
-- After `closeout-feedback-loop` → status `completed` or `failed`
+## File and lifecycle
 
-**Mechanical writes:** As of bob-dispatch v1.1.0, passing `--task-id <slug>` to any command (preflight, build, review, audit) causes the router to write scratchpad state automatically via `/home/chris/scripts/bob-dispatch-write-scratchpad.py`. Manual `update-scratchpad` is still needed for non-dispatch events (spec written, closeout, failures).
+File: `/home/chris/bob-scratchpad.md`
 
-Bob must read `~/bob-scratchpad.md` at session start (SOUL Rule #0) before taking new work.
+When `--task-id` is supplied, the policy router updates dispatch lifecycle state
+mechanically. Update manually for spec creation, non-dispatch events, closeout,
+and failures. Read before starting new work. Never silently overwrite an active
+task; queue it or ask Chris.
 
-**If the file does not exist, create it immediately:**
-
-```bash
-cat > ~/bob-scratchpad.md << 'EOF'
-# Bob Scratchpad
-
-_No active dispatch tasks._
-_Last updated: $(date +%Y-%m-%d)_
-EOF
-```
-
-Do not skip the read step just because the file was missing — create, then read to confirm.
-
-## File
-
-`/home/chris/bob-scratchpad.md`
-
-Registry pointer: `~/.hermes/skills/.dispatch-registry.json` → `scratchpad`
-
-## Sections
-
-| Section | Purpose |
-|---------|---------|
-| Active task | One in-flight task only |
-| Queued | Short list of next tasks (optional) |
-| Last completed | Most recent closed task summary |
-
-## Active task fields
+Allowed statuses: `idle`, `spec_ready`, `dispatching`, `monitoring`,
+`completed`, `failed`.
 
 ```text
 task_id: <slug>
-spec: <absolute spec path>
-agent: cursor|pi|none
+spec: /absolute/path/SPEC.md
+route: omp|none
 status: idle|spec_ready|dispatching|monitoring|completed|failed
 dispatched_at: ISO8601 or (none)
-monitor: log path or pi-task id
+monitor: report or log path
 blockers: none|<reason>
+updated: ISO8601
 ```
 
-Always update the `updated:` timestamp in the header when changing any field.
+Use `route: omp` for active execution. The historical `pi` value is not an
+active route and must not be added to new state.
 
 ## Transitions
 
-| Event | Scratchpad change |
-|-------|-------------------|
-| Spec written | Set Active task fields; status `spec_ready` |
-| Dispatch preflight OK | status `dispatching`; record agent + monitor |
-| Agent running | status `monitoring` if polling |
-| Closeout PASS | Move Active → Last completed; clear Active to idle |
-| Closeout FAIL | status `failed`; keep spec path for retry/escalation |
-| New task while active | Queue old task or ask Chris — never silently overwrite |
+- Spec written → `spec_ready`.
+- Preflight accepted → `dispatching`.
+- Agent is being observed → `monitoring`.
+- Verified acceptance → `completed`, then clear active task.
+- Failed gate or blocked capability → `failed`, preserve spec and blocker.
 
-## Hard rules
+Record exact verification commands and exit codes at closeout. Do not store full
+spec bodies, secrets, tokens, or live data in the scratchpad.
 
-- One active task at a time unless Chris explicitly parallelizes
-- Use absolute paths for spec and monitor
-- Do not store full spec bodies — path pointer only
-- `todo.md` stays backlog; scratchpad is current focus only
-- Gateway restart must not erase scratchpad (file on disk, not memory)
+## Overview
 
-## Reporting
+The scratchpad stores current state, not duplicate policy or spec content.
 
-After update, include in Bob replies when relevant:
+## When to Use
 
-```text
-SCRATCHPAD:
-  task_id: <id>
-  status: <status>
-  spec: <path>
-```
+Use at task start, dispatch transitions, monitoring, and closeout.
+
+## Workflow
+
+Read, update one active task, record evidence, and clear on verified completion.
+
+## Common Rationalizations
+
+Automatic lifecycle updates do not replace closeout evidence.
+
+## Red Flags
+
+Multiple active tasks, relative paths, full specs, or stale status.
+
+## Verification
+
+Confirm the absolute spec path, route, status, blocker, and updated timestamp.

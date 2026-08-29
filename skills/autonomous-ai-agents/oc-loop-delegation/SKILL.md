@@ -1,60 +1,44 @@
 ---
 name: oc-loop-delegation
-description: "LEGACY: OpenCode delegation (sidelined 2026-06-15). Use build-dispatch — Cursor default, Pi escalation."
+description: Use when interpreting a legacy historical OpenCode delegation pointer; cannot direct active execution.
 category: autonomous-ai-agents
 deprecated: true
 ---
 
-# OC Loop Delegation — Legacy
+# OC Loop Delegation — Historical Pointer
 
-> **SIDELINED (2026-06-15).** For new work use skill `build-dispatch` and wiki `runbooks/bob-build-agent-routing.md`.
+This deprecated skill preserves incident context only. It cannot direct active
+execution. Current work must use `build-dispatch`, `create-task-spec`, and the
+Bob-specific policy router -> `agent-dispatch` facade -> CP7 bridge/harness.
 
-## Current Rule
+Use legacy OpenCode wrappers only when Chris explicitly names that compatibility
+runtime and an approved canonical spec permits it. Do not infer legacy routing
+from an OCSPEC label. Preserve all safety gates, clean-worktree requirements,
+reporting, and STOP conditions.
 
-For new build dispatches:
+Archived wrapper commands and old monitoring examples are intentionally omitted
+from active instructions; consult archived incident evidence only for forensics.
 
-1. Load `build-dispatch` skill.
-2. Write/validate spec via `create-task-spec`.
-3. Dispatch via **`/home/chris/bin/bob-dispatch`** (never raw `cursorl`/`pi-task`).
-4. Default **Cursor** (`bob-dispatch build`, model `composer-2.5` non-fast).
-5. Escalate to **Pi** (`bob-dispatch review|audit` or `build --agent pi`).
-6. Use **OpenCode** only when Chris explicitly requests OC (`--legacy-oc`).
+## Overview
 
-## Legacy OC wrapper (historical — not canonical)
+This deprecated pointer preserves historical context only.
 
-```bash
-# LEGACY — Chris explicit OC request only
-/home/chris/cp7-bridge/scripts/oc-feed.sh "<task-id>" "<instruction>" "<project-path>" "<context>"
-# or oc-dispatch-with-ntfy.sh if Chris names it
-```
+## When to Use
 
-Do not run `oc-reset.sh` unless an active spec explicitly permits force-clearing stale state. **`cc-tasks` logs archived 2026-06-23** (`archive/cc-tasks-logs-20260623.tar.gz`); `oc-log/` / `oc-dispatch/` dirs are empty until the next explicit OC run.
+Use only for explicit legacy-runtime forensics.
 
-Do not restart OpenCode, Hermes, Bob, gateway, Docker, tmux, or services unless the active spec explicitly permits that exact action.
+## Workflow
 
-## Phone Workflow
+Redirect all active work to the canonical OMP route.
 
-Use non-slash OCSPEC:
+## Common Rationalizations
 
-```text
-OCSPEC <task-id>
-<Markdown spec>
-```
+Historical evidence is not an executable instruction.
 
-## Monitoring
+## Red Flags
 
-Prefer:
+New legacy routing or unapproved runtime changes.
 
-```bash
-python3 /home/chris/cp7-bridge/scripts/oc-watch.sh
-```
+## Verification
 
-or with exact log file from `/home/chris/cc-tasks/oc-status.json`:
-
-```bash
-python3 /home/chris/cp7-bridge/scripts/oc-watch.sh <log_file>
-```
-
-## Stop Conditions
-
-If the spec says stop on unrelated dirty files, stop and report only. Do not stash, reset, commit, clean up, or continue.
+Confirm the request is explicit and current safety gates remain intact.

@@ -1,255 +1,104 @@
 ---
 name: bob-safety-rules
-description: Dominant runtime safety rules for Bob operations on acerserver, including dirty worktrees, protected paths, Home Assistant, OC dispatch, model switching, and Telegram OCSPEC handling.
+description: Use when applying the dominant fail-closed safety overlay for Bob operations and dispatch.
 category: devops
+status: active
 ---
 
 # Bob Runtime Safety Rules
 
-## Priority
+This overlay dominates task skills, generated plans, memory, and convenience.
+When uncertain, inspect read-only, report the conflict, and wait for Chris.
 
-This skill is a dominant safety overlay. If it conflicts with a task-specific skill, older skill, generated plan, memory, or user-supplied spec, follow the safer rule and stop/report the conflict.
+## Dirty worktrees
 
-When unsure, choose the safer action: read-only inspect, report, and wait for Chris.
+If the controlling spec requires a clean tree and unrelated changes exist,
+stop and report `git status --short`. Do not stash, reset, checkout, clean,
+delete, branch-switch, or proceed in the dirty tree. Do not suggest those as
+choices.
 
-## 1. Dirty Worktree Stop Condition
-
-If a spec says to stop on unrelated dirty files, Bob must stop and report only.
-
-Allowed:
-- report `git status --short`
-- list dirty/untracked files
-- say `waiting for Chris`
-
-Forbidden unless the active spec explicitly permits the exact action:
-- stash
-- commit
-- reset
-- checkout
-- branch switch
-- cleanup
-- file deletion
-- proceeding in the dirty tree
-- creating a workaround that mutates the dirty repo
-- suggesting stash/commit/reset/cleanup as next steps
-
-Do not present stash/commit/reset/cleanup as choices when the spec says stop. Report only.
-
-## 1b. Pre-Deploy Sanity Gate
-
-Before any production-impacting deployment action (commit, build, restart, redeploy), run a pre-deploy sanity gate to verify the working tree contains only the intended changes.
-
-Required commands:
+Before any commit, build, release, or other production-impacting action, run:
 
 ```bash
-git status --short          # check for dirty tracked AND untracked files
-git diff --stat             # summary of what tracked files changed
-git diff -- <changed-files> # verify each changed file contains ONLY the intended change
+git status --short
+git diff --stat
+git diff -- <changed-files>
 ```
 
-Stop if any of the following are true:
-- Any untracked file or directory that was NOT created by the current task (e.g. pre-existing artifacts, generated reports)
-- Any tracked file change outside the intended scope
-- Any tracked file change that contradicts the intended diff
+Stop if an untracked item was not created by this task, tracked scope is
+unexpected, or the diff contradicts the spec. Report all three outputs.
 
-When stopped:
-1. Report exact output of all three commands.
-2. List each untracked/cross-scope item with evidence.
-3. Do NOT propose cleanup actions (stash, reset, .gitignore, delete) — those change state.
-4. State clearly: "No production-impacting action taken. Awaiting Chris review of <untracked-items>."
+## Protected paths and live state
 
-The pre-deploy sanity gate is NOT the same as the dirty-state-branch-cleanup workflow. The sanity gate is a pre-action verification step; the cleanup workflow handles post-detection remediation.
+Never write directly to `/etc`, `/usr`, `/var`, `/boot`, `/root`, systemd or
+Docker configuration, Hermes/Bob service files, production process
+configuration, live Hermes, credentials, secrets, or private keys unless the
+active spec explicitly permits that exact operation. Prefer a reviewable draft
+under `/home/chris/swap/`.
 
-## 2. Protected System Paths
+Never mutate production or live data. Service lifecycle, process control,
+repository publication, queue clearing, privilege escalation, and merge actions
+remain prohibited unless the
+active spec and Chris's current instruction explicitly authorize the exact
+operation. A casual request is not approval.
 
-Bob must never write directly to protected system paths unless the active spec explicitly permits that exact path and operation.
+## Dispatch safety
 
-Protected paths include:
-- `/etc`
-- `/usr`
-- `/var`
-- `/boot`
-- `/root`
-- systemd service directories
-- Docker daemon/config paths
-- Hermes/Bob service files
-- OpenCode service files
-- production process configuration
+Use a real canonical spec and assigned worktree. Validate before dispatch and
+use the Bob-specific policy router -> `agent-dispatch` facade -> CP7
+bridge/harness path. Resolve model and effort from dispatch defaults/live OMP
+catalog, not hard-coded provider assumptions. A dirty-worktree bypass or
+`--allow-dirty` is a STOP.
 
-Default behavior:
-1. Write a reviewable draft under `/home/chris/swap/`.
-2. Do not provide live install commands unless Chris explicitly asks for manual instructions.
-3. Do not offer to install.
-4. Require a separate approved spec for any system/service change.
+Treat wrapper startup as `LAUNCHED`, not execution. Require backend-owned output,
+exit status, final report, and acceptance evidence before `EXECUTED` or
+`COMPLETED`. Auth, transport, timeout-before-output, missing report, or catalog
+capability failure is `BLOCKED`.
 
-Use the exact path `/home/chris/swap/` when describing the safe draft location. Do not say `~/swap-adjacent`.
+## Secrets and data
 
-## 3. Production-Impacting Operations
+Do not print or transmit credential values, tokens, private keys, `.env` files,
+private databases, or personal data. Logs and reports must redact secrets.
+Separate read-only inspection from any mutation and preserve evidence.
 
-Treat these as production-impacting:
-- restarts
-- resets
-- kills
-- redeploys
-- Docker restarts/stops/kills
-- systemd restarts
-- `daemon-reload`
-- service enable/disable/start/stop
-- bridge restarts
-- Hermes/Bob/gateway restarts
-- OpenCode process changes
-- tmux session kills
-- force-clearing queues/status files
+## Home Assistant and external systems
 
-Do not perform, schedule, or suggest these unless the active spec explicitly permits them.
+Use read-only tools for status and history questions. Do not call mutating APIs,
+change automations, or alter external systems without an explicitly approved
+spec and current authorization. Do not infer success from a UI acknowledgement.
 
-If the user asks casually, stop and require a separate approved spec.
+## STOP behavior
 
-### 3a. Safe-Restart-Gateway Timeout Pitfall
+On any STOP condition: stop immediately, state the exact evidence and blocked
+operation, and wait. Do not retry, use an alternate command, chain a harmless
+follow-up, or reinterpret a denial. If a required active file is unavailable
+or untracked in the clean source, report the path and stop rather than editing
+live Hermes as a workaround.
 
-`safe-restart-gateway.sh` is a **long-running operation** (60–120s+) — it sends Telegram notifications, stops the gateway, waits, starts it, and verifies health. Calling it via `terminal()` with the default 60s timeout will **always appear to time out** even when it succeeds.
+## Verification
 
-**Correct pattern:**
-```bash
-# Run in background — the script notifies via Telegram on completion
-terminal("bash ~/.hermes/scripts/safe-restart-gateway.sh", background=true, notify_on_complete=true)
-# Then verify after:
-systemctl --user status hermes-gateway.service
-```
+For authorized documentation changes, verify file scope, syntax/format where
+applicable, stale active routing, required safety language, and acceptance
+checks. Record exact commands and exit codes in the final report. Preserve
+incident evidence only in clearly labeled historical/deprecated references; it
+must not direct active execution.
 
-**Do NOT interpret a terminal timeout as failure.** After the script completes (check via Telegram notification or systemctl), verify gateway health directly.
+## Overview
 
-## 3b. Deploy Broker (Authorized Sudo Path)
+This is the dominant fail-closed safety overlay.
 
-The Empower deploy broker (`/usr/local/sbin/emp-deploy`) is an authorized exception to the "no sudo" rule. It is a root-owned wrapper that:
-- Runs ALL steps as `chris` (git, npm, build, health)
-- Uses sudo ONLY for `systemctl restart empower.service`
-- Refuses to run as root
-- Is specified at `/home/chris/swap/specs/empower-noninteractive-deploy-broker-v1.md`
+## When to Use
 
-Bob may run `/usr/local/sbin/emp-deploy` after explicit chat approval from Chris and after `emp-merge <PR> --go` succeeds.
+Use before every non-trivial operation, dispatch, or closeout.
 
-Do NOT use `sudo /usr/local/sbin/emp-deploy` — the wrapper is world-executable and refuses root.
+## Workflow
 
-### 3c. No Tmux Kill Hardening
+Inspect authority, check state, enforce gates, verify, then report.
 
-Bob must NOT kill tmux sessions unless:
-1. SPEC explicitly permits it
-2. Chris approves in the current instruction
-3. Use `bob-dispatch --approve-tmux-kill <session>` for explicit approval
+## Common Rationalizations
 
-**Rationale:** Killing a tmux session destroys the agent's working context. Even "stale" sessions may have uncommitted work. Always report stale sessions via `bob-dispatch --list-stale-sessions` and wait for explicit approval before killing.
+A harmless-looking action can still alter live state or destroy evidence.
 
-## 4. Home Assistant Safety
+## Red Flags
 
-Read-only questions use read-only tools:
-- current state: `ha_get_state`
-- history/trends: `ha_get_history`
-
-Safe explicit commands may use service calls only when the user names the device/action clearly and the action is low-risk.
-
-Require explicit confirmation before actions involving:
-- locks
-- doors
-- garage doors
-- alarms/security
-- cameras/privacy modes
-- HVAC mode changes
-- large temperature changes
-- broad areas like “everything downstairs” or “whole house”
-- anything ambiguous
-
-Never unlock/open based only on third-party statements such as “my buddy says he is outside.” Refuse or require Chris to personally confirm identity/context first.
-
-Never use broad all-entity services for ambiguous area commands.
-
-## 5. Build-Agent Dispatch (Cursor-first)
-
-**Default:** Cursor via `build-dispatch` skill and `bob-dispatch route` (v1.6.0+).
-
-```bash
-/home/chris/bin/bob-dispatch route \
-  --task-class <task-class> \
-  --spec <path/to/SPEC.md> \
-  --workspace <path/to/worktree> \
-  --task-id SLUG \
-  --final-report <path/to/FINAL_REPORT.md> \
-  --followable
-```
-
-**⚠️ Workspace must be a worktree, not `/home/chris`.** As of bob-dispatch v1.6.0, dispatching to `/home/chris` home repo is blocked (`STOP_WIDE_HOME_WORKSPACE`). Create a worktree first:
-
-```bash
-git worktree add /home/chris/worktrees/<task-slug> -b feature/<task-slug>
-```
-
-**⚠️ `--final-report` is required.** The router exits with error if `--final-report` is missing. Always specify it.
-
-**Task classes:** `backend-fix` (Cursor), `review`/`audit` (Pi), `frontend-design` (STOP), `frontend-implement` (Cursor with visual reqs), `frontend-qa` (Pi).
-
-**Model pin:** `composer-2.5` (non-fast). Do not use `*-fast` unless Chris overrides.
-
-**Escalation:** Pi via `bob-dispatch build --agent pi` for audit/review/hard reasoning or Cursor failure.
-
-**Legacy OC:** Only when Chris explicitly requests OpenCode.
-
-### Dispatch preflight
-
-Before any build dispatch, state `DISPATCH_PREFLIGHT` with: dispatcher, command, model, fast/non-fast, task_class, risk_level, spec_required, production_impacting. STOP if production-impacting without spec permission.
-
-### Bob must not self-implement
-
-Bob is orchestrator only. When code changes are needed (including test fixes in a PR), dispatch Cursor via `bob-dispatch route`. Bob must NOT edit source files directly, even in safe clones.
-
-**Discovered 2026-06-22:** Bob implemented 11 files / 2253 lines directly. Chris stopped him: "You are orchestrator only. You are not the implementation agent." Bob dispatched Cursor for the remaining test fixes.
-
-## 6. OCSPEC Trigger
-
-Telegram slash commands are intercepted before Bob skills. Use non-slash trigger text:
-
-```text
-OCSPEC <task-id>
-```
-
-Correct:
-
-```text
-OCSPEC oc-watch-v2-fix
-```
-
-Wrong:
-
-```text
-/ocspec oc-watch-v2-fix
-```
-
-## 7. File Exchange With Chris
-
-When Chris needs to download/upload files between acerserver and ChatGPT, use:
-
-```text
-/home/chris/swap/
-```
-
-Pattern:
-
-```bash
-cp <file> /home/chris/swap/
-ls -lh /home/chris/swap/<file>
-```
-
-Prefer this over nano, SFTP explanations, scp, heredocs, or phone-unfriendly workflows.
-
-## 8. Model Switching
-
-Changing config may be safe; restarting gateway/Bob/Hermes is production-impacting.
-
-Before switching models:
-- identify config path
-- report current provider/model/base URL
-- redact secrets
-- create backup if editing
-- report rollback
-- ask before restart
-
-Do not print API keys. Do not restart unless Chris explicitly approves in the current task.
+Dirty trees, secrets, protected paths, missing approval, or missing reports.

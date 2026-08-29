@@ -1,52 +1,67 @@
 ---
 name: dispatch-routing
-description: Canonical dispatch command hierarchy for Bob/Hermes — public entrypoint, bridge layer, and execution backends.
+description: Use when selecting the canonical Bob dispatch architecture from policy routing through execution and harness.
 category: devops
 status: active
 ---
 
 # Dispatch Routing
 
-Use this umbrella when reasoning about *which command is the public entrypoint* vs *which layer actually launches/validates/reports status*.
+## Canonical path
 
-## Command hierarchy
+Every dispatch request follows this explicit chain:
 
-1. **ACP global rule**
-   - This teaches agents what user words mean in the dispatch stack.
-2. **`/home/chris/bin/agent-dispatch`**
-   - Canonical public command.
-   - Treat it as the user-facing entrypoint for dispatch requests.
-3. **`/home/chris/cp7-bridge`**
-   - Actual launch, validation, reporting, and status system.
-   - This is the machinery behind dispatch; do not describe it as the public command.
+1. **Bob-specific `bob-dispatch` policy router** — classifies the request,
+   applies safety gates, and resolves dispatch defaults, model, and effort.
+2. **Canonical `agent-dispatch` execution facade** — accepts the approved
+   contract and provides the public execution interface.
+3. **CP7 bridge/harness** — launches, validates, monitors, and reports the
+   execution.
 
-## Practical rule
+The policy router is Bob's routing authority; the facade is the execution
+boundary; the bridge/harness is the implementation machinery. Do not collapse
+these layers or describe the bridge as the public command.
 
-When Chris gives a dispatch-style instruction, translate it through the public command layer first. Do not bypass the public command in wording or docs unless the user explicitly asks for an internal bridge detail.
+## Rules
 
-## Relationship to existing skills
+- Use a canonical on-disk spec before non-trivial dispatch.
+- Use the public facade path selected by the router; do not bypass it for an
+  undocumented backend.
+- Resolve model and effort from dispatch defaults and the live OMP catalog.
+- A wrapper launch is `LAUNCHED`, not `EXECUTED` or `COMPLETED`.
+- Require backend output, exit status, final report, and acceptance evidence.
+- Authentication, transport, timeout-before-output, missing report, or
+  capability failure is `BLOCKED`.
+- Preserve exact distinctions between `REQUESTED`, `LAUNCHED`, `EXECUTED`,
+  `COMPLETED`, and `BLOCKED` in reports.
 
-- `dispatch-cursor` covers Cursor build dispatch specifics.
-- `dispatch-pie` covers Pi/Codex escalation specifics.
-- This umbrella captures the shared routing model that both sit on top of.
-- Muse is a synchronous build adapter; see `references/muse-dispatch.md` for its
-  invocation (`agent-dispatch run --to muse --mode build ... --execute`), default
-  model, bwrap requirement, and the injected-classifier WORKTREE_DIRTY_AFTER_BUILD
-  closeout-gate pitfall.
+## Related skills
 
-## Pitfalls
+- `build-dispatch`: task classes, spec gates, and closeout.
+- `dispatch-cursor`: OMP build monitoring.
+- `dispatch-pie`: deprecated legacy alias pointer.
+- `bob-safety-rules`: fail-closed safety overlay.
 
-- Do not confuse the public command with the backend bridge.
-- Do not assume a specific agent backend when the user only stated a dispatch action.
-- If documenting the stack for another agent, spell out the three layers explicitly.
-- Do not report a named backend audit as completed merely because its wrapper launched. Require backend-owned output and a successful completion signal; authentication or transport failure means `BLOCKED`.
-- When summarizing prior work, separate `LAUNCHED` from `EXECUTED` and `COMPLETED`, and preserve the exact blocker instead of implying the requested agent ran.
+## Overview
 
-## Backend verification
+This skill defines the three dispatch layers.
 
-For requests that name a provider or model, use the evidence labels `REQUESTED`, `LAUNCHED`, `EXECUTED`, `BLOCKED`, and `COMPLETED`. The wrapper's startup is only `LAUNCHED`. Promote to `EXECUTED` only after the inner backend returns successfully with a verifiable result. A 401/403, revoked token, timeout before model output, or missing final report is `BLOCKED`. See `references/backend-verification.md` for the reporting rule.
+## When to Use
 
-## Reference
+Use when a request names a route, agent, backend, or execution status.
 
-See `references/stack-hierarchy.md` for the concise version of the hierarchy and wording to reuse in future dispatch tasks.
-See `references/backend-verification.md` for provider/backend execution evidence and failure reporting.
+## Workflow
+
+Classify through the policy router, execute through the facade, verify harness evidence.
+
+## Common Rationalizations
+
+The public facade and bridge are distinct boundaries.
+
+## Red Flags
+
+Direct backend calls, inferred providers, or launch-only completion claims.
+
+## Verification
+
+Require backend output, exit status, final report, and acceptance evidence.
