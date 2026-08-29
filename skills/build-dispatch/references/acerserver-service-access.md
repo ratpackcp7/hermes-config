@@ -19,4 +19,4 @@
 
 - **Filesystem**: `/home/chris/.hermes/SOUL.md` (on disk, not just system prompt)
 - **Verify**: `ls -la /home/chris/.hermes/SOUL.md`
-- Gateway loads skills + SOUL at startup; edits require gateway restart to take effect
+- Skills are dynamically loaded; no restart is required for repository skill edits. Runtime changes remain outside this workstream.

@@ -1,8 +1,8 @@
 {
   "default_build_agent": "omp",
   "escalation_agent": "omp",
-  "legacy_agents": ["oc"],
-  "required_skills": ["bob-safety-rules", "build-dispatch"],
+  "legacy_agents": ["pi", "oc"],
+  "required_skills": ["bob-safety-rules", "bob-role-boundary", "build-dispatch"],
   "router_bin": "/home/chris/bin/bob-dispatch",
   "execution_facade": "/home/chris/bin/agent-dispatch",
   "scratchpad": "/home/chris/bob-scratchpad.md",

@@ -87,8 +87,8 @@ if [[ -d "$HERMES_DIR/.git" ]]; then
     else
         git add "$MEMORY_FILE"
         git commit -m "memory: auto-sync gateway model to $CURRENT_MODEL"
-        git push 2>&1 | tee -a "$SYNC_LOG"
-        log "Committed and pushed to hermes-config repo"
+        log "Committed locally; publication requires explicit current authorization"
+        log "NEXT: review the local commit and authorize publication separately"
     fi
 fi
 

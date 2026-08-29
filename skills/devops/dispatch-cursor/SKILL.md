@@ -22,6 +22,13 @@ status: active
 - Task id and final report path are explicit.
 - Model and effort are resolved from dispatch defaults/live OMP catalog.
 
+## Canonical SPEC contract
+
+The on-disk SPEC contains Objective, Context, Read-first files,
+Model/capability preflight, Non-goals, AcerServer safety rules, Implementation
+requirements, Failure tests, Pass/fail acceptance gates, Reporting format, and
+Stop conditions. Send the worker a pointer to that file.
+
 ## Command shape
 
 ```bash

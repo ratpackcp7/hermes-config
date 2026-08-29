@@ -22,6 +22,13 @@ The policy router is Bob's routing authority; the facade is the execution
 boundary; the bridge/harness is the implementation machinery. Do not collapse
 these layers or describe the bridge as the public command.
 
+## Canonical SPEC contract
+
+Dispatch contracts use exactly: Objective, Context, Read-first files,
+Model/capability preflight, Non-goals, AcerServer safety rules, Implementation
+requirements, Failure tests, Pass/fail acceptance gates, Reporting format, and
+Stop conditions. Workers receive a pointer to the on-disk SPEC.
+
 ## Rules
 
 - Use a canonical on-disk spec before non-trivial dispatch.

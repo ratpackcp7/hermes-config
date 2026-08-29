@@ -11,6 +11,13 @@ Create a skill only for a recurring procedure. Bob owns the bounded spec, route,
 validation, and evaluation; authoring does not install, activate, or grant
 runtime authority.
 
+## Canonical SPEC contract
+
+Non-trivial builder work uses exactly these fields: Objective, Context, Read-first
+files, Model/capability preflight, Non-goals, AcerServer safety rules,
+Implementation requirements, Failure tests, Pass/fail acceptance gates, Reporting
+format, and Stop conditions. Pass workers a pointer to the on-disk SPEC.
+
 ## Workflow
 
 1. Decide whether the procedure recurs; keep one-off facts in the wiki or task

@@ -29,20 +29,25 @@ startup alone is `LAUNCHED`, and auth, transport, timeout, or missing report is
 
 ## Required spec contract
 
-Use the canonical schema from `create-task-spec`:
+Every non-trivial SPEC uses these eleven headings, each explicit and non-empty:
 
-- `## Objective` — measurable outcome.
-- `## Context` — reason, constraints, and known evidence.
-- `## Requirements` — bounded functional and non-functional work.
-- `## Acceptance` — observable pass/fail checks.
-- `## Safety` — forbidden actions, permissions, and protected paths.
-- `## Failure Tests` — expected failure behavior.
-- `## Reporting` — report path and required evidence.
-- `## Stop Conditions` — exact abort boundaries.
+- `## Objective`
+- `## Context`
+- `## Read-first files`
+- `## Model/capability preflight`
+- `## Non-goals`
+- `## AcerServer safety rules`
+- `## Implementation requirements`
+- `## Failure tests`
+- `## Pass/fail acceptance gates`
+- `## Reporting format`
+- `## Stop conditions`
 
-A spec must name the workspace, task id, files in scope, verification commands,
-and production-impact boundaries. Validate it before dispatch. Do not dispatch
-without an approved spec and assigned worktree.
+The on-disk SPEC is the source of truth. Send workers a short pointer to that
+file; do not reconstruct a second prompt. Validate it before dispatch, and name
+the workspace, task id, bounded files, and verification commands. Mechanical
+validators that recognize legacy headings must map them to these fields without
+weakening this contract.
 
 ## Task classes
 

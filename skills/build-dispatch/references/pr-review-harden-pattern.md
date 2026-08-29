@@ -10,22 +10,19 @@
 
 1. **Read the PR**: `gh pr view <number>` and `gh pr diff <number> --name-only`
 2. **Identify issues**: Dangerous permissions, wrong artifacts, missing gates, incorrect PR body
-3. **Write a spec**: Use `create-task-spec` skill format with `## Objective`, `## Context`, `## Safety`, `## Acceptance`
-   - Include specific file changes needed
-   - Include verification steps
-   - Safety section must say "Do NOT merge" and "Do NOT push to master/main"
-4. **Dispatch to Cursor**: `bob-dispatch build --task-id <id> --spec <path> --workspace <repo> --followable --allow-dirty`
-5. **Monitor**: `tail -f <log_path>` or wait for ntfy notification
+3. **Write a spec**: Use all eleven canonical headings from `create-task-spec`.
+   Include bounded files, verification, safety, and stop conditions.
+4. **Dispatch**: Use the OMP route selected by dispatch config after preflight.
+5. **Monitor**: Use the report and follow path returned by the facade.
 6. **Verify**: Check commit, run tests, verify PR state is OPEN and not merged
 7. **Closeout**: Update scratchpad, write closeout report, append to changelog
 
 ## Key constraints
 
 - **Do NOT merge** the PR — only fix and push to the feature branch
-- **Do NOT push to master/main** — only push to the feature branch
-- **Do NOT use --no-verify** — let pre-commit hooks run
+- **Do not publish automatically**; publication requires explicit current authorization.
 - **Do NOT restart services** — this is a code-only change
-- **--allow-dirty** is usually needed because the workspace git root has many untracked files
+- **Never bypass a dirty-worktree or hook gate**; stop and report the blocker.
 
 ## Common fixes
 
@@ -75,7 +72,7 @@ After Cursor completes:
 - [ ] PR title updated if it referenced wrong project
 - [ ] PR state: OPEN, not merged
 - [ ] `gh pr view <N> --json mergeable,mergeStateStatus` → MERGEABLE / CLEAN
-- [ ] Branch pushed to origin
+- [ ] Publication remains gated pending explicit authorization
 
 ## Example spec path
 `/home/chris/swap/specs/pr-<number>-harden.md`

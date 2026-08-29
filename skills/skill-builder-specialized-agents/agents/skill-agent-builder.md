@@ -2,7 +2,7 @@
 name: skill-agent-builder
 description: Creates and validates repository-native skills, specialist definitions, and dispatch contracts. Use when Bob supplies a bounded skill-authoring SPEC and needs source artifacts without runtime activation.
 role: specialized-agent
-route: cursor
+route: omp
 ---
 
 # Skill and Agent Builder
@@ -21,8 +21,8 @@ Create source-only skills, specialist definitions, validators, and dispatch cont
 ## Routing Contract
 
 - Accept only a validated dispatch contract with an existing SPEC for non-trivial work.
-- Use Cursor as the default authoring/build route.
-- Escalate difficult review or audit work to Pi/Codex.
+- Use OMP as the current authoring/build and review route.
+- Resolve model and effort from dispatch config and the live OMP catalog.
 - Use OpenCode only when `oc_explicitly_requested: true` records Chris's explicit request.
 - Do not perform direct execution unless the contract classifies it as quick/read-only and bounds the work.
 

@@ -3,7 +3,7 @@ contract_version: 1
 task_id: replace-with-kebab-task-id
 orchestrator: bob
 execution_role: agent-dispatch
-agent: cursor
+agent: omp
 task_class: build
 risk: medium
 workspace: /absolute/path/to/assigned/worktree
@@ -15,32 +15,51 @@ oc_explicitly_requested: false
 
 ## Objective
 
-Replace this paragraph with a bounded action, named target, and observable outcome of at least eight words.
+Replace with a bounded action, named target, and observable outcome.
 
-## Scope
+## Context
 
-Replace this paragraph with concrete files, components, boundaries, and explicit non-goals.
+Record evidence, constraints, and prior decisions.
 
-## Expected Outputs
+## Read-first files
 
-- List every required source, test, documentation, or report artifact.
+List absolute paths workers must inspect.
 
-## Verification Commands
+## Model/capability preflight
 
-- List exact commands with their expected pass criteria.
+Record dispatcher OMP preflight, config/catalog resolution, effort, runtime, and write coverage.
 
-## Safety Restrictions
+## Non-goals
 
-- Do not restart services, deploy, kill tmux sessions, or modify live runtime configuration.
-- Do not expand authority beyond the controlling SPEC.
+List excluded work and prohibited activation/publication.
 
-## Stop Conditions
+## AcerServer safety rules
 
-- Stop on missing authority, scope conflict, dirty protected state, or a repeatedly failing gate.
+List protected paths, permissions, and approval gates.
+
+## Implementation requirements
+
+List bounded files, behavior, and exact verification commands.
+
+## Failure tests
+
+List negative tests and fail-closed behavior.
+
+## Pass/fail acceptance gates
+
+List observable acceptance criteria.
+
+## Reporting format
+
+List absolute report path and required evidence.
+
+## Stop conditions
+
+Stop on missing authority, scope conflict, dirty protected state, or failed gate.
 
 ## Creation Report
 
 - Files changed: list paths or `none`.
 - Verification: list each command and PASS/FAIL.
 - Remaining risks: list known limitations or `none`.
-- Stop reason: task complete or the exact blocking gate.
+- Stop reason: task complete or exact blocking gate.

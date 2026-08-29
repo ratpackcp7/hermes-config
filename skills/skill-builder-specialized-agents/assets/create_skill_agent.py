@@ -21,7 +21,7 @@ def parser() -> argparse.ArgumentParser:
     result.add_argument("--trigger", required=True)
     result.add_argument("--scope", required=True)
     result.add_argument("--agent-name")
-    result.add_argument("--agent-route", choices=("cursor", "pi", "oc"), default="cursor")
+    result.add_argument("--agent-route", choices=("omp", "pi", "oc"), default="omp")
     result.add_argument("--oc-explicitly-requested", action="store_true")
     result.add_argument("--go", action="store_true", help="write repository-local artifacts")
     return result
@@ -41,7 +41,7 @@ def main() -> int:
     if args.agent_route == "oc" and not args.oc_explicitly_requested:
         return stop(
             "OpenCode route requires --oc-explicitly-requested",
-            "use Cursor/Pi or record Chris's explicit OpenCode request",
+            "use OMP or record Chris's explicit OpenCode request",
         )
     for label in ("purpose", "trigger", "scope"):
         if len(getattr(args, label).split()) < 3:

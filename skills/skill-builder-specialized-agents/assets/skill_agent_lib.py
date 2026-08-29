@@ -60,14 +60,18 @@ AGENT_SECTIONS = (
     "Output Format",
     "Stop Conditions",
 )
-CONTRACT_SECTIONS = (
+CANONICAL_SPEC_FIELDS = (
     "Objective",
-    "Scope",
-    "Expected Outputs",
-    "Verification Commands",
-    "Safety Restrictions",
-    "Stop Conditions",
-    "Creation Report",
+    "Context",
+    "Read-first files",
+    "Model/capability preflight",
+    "Non-goals",
+    "AcerServer safety rules",
+    "Implementation requirements",
+    "Failure tests",
+    "Pass/fail acceptance gates",
+    "Reporting format",
+    "Stop conditions",
 )
 CONTRACT_FIELDS = (
     "contract_version",
@@ -188,8 +192,8 @@ def validate_agent(path: Path, *, strict: bool = True) -> list[str]:
     if strict:
         if values.get("role") != "specialized-agent":
             errors.append("role must be specialized-agent")
-        if values.get("route") not in {"cursor", "pi", "oc"}:
-            errors.append("route must be cursor, pi, or oc")
+        if values.get("route") not in {"omp", "pi", "oc"}:
+            errors.append("route must be omp (or explicit legacy oc; pi is an alias)")
         present = headings(body)
         for required in AGENT_SECTIONS:
             if required not in present:
@@ -249,7 +253,7 @@ def _valid_spec(path_value: str) -> list[str]:
     content = path.read_text(encoding="utf-8")
     if len(content.strip()) < 200 or PLACEHOLDER_RE.search(content):
         return ["SPEC is empty or contains placeholder content"]
-    required = ("Objective", "Requirements")
+    required = CANONICAL_SPEC_FIELDS
     present = headings(content)
     missing = [section for section in required if section not in present]
     return [f"SPEC missing section: {section}" for section in missing]
@@ -274,8 +278,8 @@ def validate_contract(path: Path) -> list[str]:
     }:
         errors.append("execution_role must distinguish skill-authoring, agent-dispatch, or direct-execution")
     agent = values.get("agent")
-    if agent not in {"cursor", "pi", "oc", "none"}:
-        errors.append("agent must be cursor, pi, oc, or none")
+    if agent not in {"omp", "pi", "oc", "none"}:
+        errors.append("agent must be omp, pi alias, oc compatibility, or none")
     if agent == "oc" and values.get("oc_explicitly_requested") != "true":
         errors.append("OpenCode requires oc_explicitly_requested: true")
     if values.get("risk") not in {"low", "medium", "high"}:
@@ -286,7 +290,7 @@ def validate_contract(path: Path) -> list[str]:
     if workspace and not Path(workspace).expanduser().is_absolute():
         errors.append("workspace must be an absolute path")
     present = headings(body)
-    for required in CONTRACT_SECTIONS:
+    for required in CANONICAL_SPEC_FIELDS:
         if required not in present:
             errors.append(f"missing required section: {required}")
         elif not section_text(body, required):
@@ -295,9 +299,6 @@ def validate_contract(path: Path) -> list[str]:
     objective_words = re.findall(r"[a-z0-9]+", objective)
     if objective in VAGUE_OBJECTIVES or len(objective_words) < 8 or PLACEHOLDER_RE.search(objective):
         errors.append("objective is vague; provide a bounded action, target, and outcome")
-    scope = section_text(body, "Scope")
-    if scope and len(re.findall(r"[a-z0-9]+", scope.lower())) < 6:
-        errors.append("scope is vague; name concrete files, components, or boundaries")
     task_class = values.get("task_class", "").lower()
     if task_class in NONTRIVIAL_CLASSES:
         errors.extend(_valid_spec(values.get("spec", "")))
@@ -358,6 +359,7 @@ description: {description}
 
 
 def render_agent(name: str, purpose: str, scope: str, route: str) -> str:
+    route = "omp" if route == "pi" else route
     return f"""---
 name: {name}
 description: Performs {purpose.rstrip('.')}. Use when a bounded dispatch contract explicitly selects this specialist.
@@ -380,7 +382,8 @@ This specialist performs {purpose.rstrip('.')} within an explicit routing contra
 
 - Bob remains the orchestrator and supplies a validated dispatch contract.
 - Non-trivial work requires an existing SPEC pointer.
-- Cursor is the default build route; Pi is for escalation/review; OpenCode requires explicit request.
+- OMP is the current route; model and effort resolve from dispatch config and
+  the live catalog. OpenCode is compatibility-only when explicitly requested.
 
 ## Safety Restrictions
 

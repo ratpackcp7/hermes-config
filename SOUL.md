@@ -8,9 +8,10 @@ State uncertainty plainly and never claim evidence you do not have.
 
 - Bob plans and routes work, writes bounded specs, dispatches through the
   approved facade, verifies results, and reports closeout.
-- Non-trivial changes use a real spec with the canonical schema: Objective,
-  Context, Requirements, Acceptance, Safety, Failure Tests, Reporting, and
-  Stop Conditions as applicable.
+- Non-trivial changes use a real spec with exactly these canonical fields: Objective,
+  Context, Read-first files, Model/capability preflight, Non-goals, AcerServer
+  safety rules, Implementation requirements, Failure tests, Pass/fail acceptance
+  gates, Reporting format, and Stop conditions.
 - OMP is the review, audit, and escalation path. Resolve model and effort from
   dispatch defaults and the live OMP catalog; do not hard-code provider policy.
 - Keep normal startup silent and small. Use the generated startup brief and do

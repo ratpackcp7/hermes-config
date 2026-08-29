@@ -19,25 +19,25 @@ workaround.
 
 ## Canonical headings
 
-Use these headings exactly; do not create alternate schemas:
+Every non-trivial SPEC must contain these eleven headings exactly (wording may
+use Markdown case variants, but each meaning is one-to-one):
 
 ```markdown
 ## Objective
 ## Context
-## Requirements
-## Acceptance
-## Safety
-## Failure Tests
-## Reporting
-## Stop Conditions
+## Read-first files
+## Model/capability preflight
+## Non-goals
+## AcerServer safety rules
+## Implementation requirements
+## Failure tests
+## Pass/fail acceptance gates
+## Reporting format
+## Stop conditions
 ```
 
-Objective states the measurable outcome. Context records evidence and
-constraints. Requirements bound the work and exact files. Acceptance contains
-observable checks and exit criteria. Safety names protected paths, permissions,
-and forbidden operations. Failure Tests define expected fail-closed behavior.
-Reporting names the absolute report path and evidence. Stop Conditions define
-when execution aborts.
+The SPEC is the only worker prompt. After validation, send workers a short
+pointer to the real on-disk SPEC rather than rebuilding its contents.
 
 ## Short-form expansion
 
@@ -52,8 +52,8 @@ acceptance: ...
 safety: ...
 ```
 
-Expand it into the headings above. Full `OCSPEC <task-id>` input still requires
-normalization and validation. Do not treat the ingress label as a runtime or
+Expand it into all eleven canonical headings above. Full `OCSPEC <task-id>` input
+still requires normalization and validation. Do not treat the ingress label as a runtime or
 provider selection.
 
 ## Validation gate
