@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
 wifi-drop-monitor.py — Append new wpa_supplicant disconnect events to persistent log.
-Run from cron (e.g., every 15 min) or manually.
+Run from cron (every 15 min) or manually.
 """
 import subprocess, re, os, time, sys
 
 LOG_FILE = os.path.expanduser("~/.hermes/logs/wifi-drops.log")
-JOURNAL_SINCE = "5 minutes ago"  # overlap to avoid missed events
+JOURNAL_SINCE = "20 minutes ago"  # 5-min overlap for 15-min cron to avoid missed events
 
 def get_last_ts():
     """Read last UNIX timestamp from log file."""
@@ -15,7 +15,6 @@ def get_last_ts():
             lines = [l for l in f.readlines() if not l.startswith('#') and l.strip()]
             if not lines:
                 return 0
-            # Last field before comment may have newline; split on |
             last = lines[-1].strip()
             parts = last.split('|')
             if len(parts) >= 2:
@@ -36,6 +35,8 @@ def parse_disconnects(since):
         print(f"[!] journalctl failed: {e}", file=sys.stderr)
         return []
 
+    now = time.time()
+    cur_year = time.localtime(now).tm_year
     events = []
     for line in lines:
         if 'CTRL-EVENT-DISCONNECTED' not in line:
@@ -49,17 +50,22 @@ def parse_disconnects(since):
             continue
         ts_str = m.group(1)
         reason = m.group(2)
-        local = m.group(4)  # will be '1' if locally_generated=1
+        local = m.group(3)  # '1' if locally_generated=1
 
-        # Convert to UNIX timestamp
         try:
-            struct = time.strptime(f"2026 {ts_str}", "%Y %b %d %H:%M:%S")
+            struct = time.strptime(f"{cur_year} {ts_str}", "%Y %b %d %H:%M:%S")
             unix_ts = int(time.mktime(struct))
-        except:
+            # Handle Dec->Jan year boundary if parsed timestamp is in the future
+            if unix_ts > now + 86400:
+                struct = time.strptime(f"{cur_year - 1} {ts_str}", "%Y %b %d %H:%M:%S")
+                unix_ts = int(time.mktime(struct))
+        except Exception:
             continue
 
         source = "acerserver" if local == "1" else "AP"
-        iso = time.strftime("%Y-%m-%dT%H:%M:%S-05:00", struct)
+        tz = time.strftime("%z", time.localtime(unix_ts))
+        tz_iso = f"{tz[:3]}:{tz[3:]}" if len(tz) == 5 else tz
+        iso = f"{time.strftime('%Y-%m-%dT%H:%M:%S', time.localtime(unix_ts))}{tz_iso}"
         events.append((iso, unix_ts, reason, source))
 
     return events
