@@ -20,7 +20,7 @@ L3 (~/wiki/)                            — unlimited, cold storage, compiled kn
 **Examples that BELONG in L1:**
 - `acerserver = Acer Swift 16 AI, Ubuntu 24.04, 32GB, 100.101.249.113`
 - `Gateway restart: safe-restart-gateway.sh ONLY`
-- `Home Assistant (GMKtec HAOS, cp7ha.duckdns.org:8123, login bob/capmkp37)`
+- `Home Assistant endpoint and host identity; credentials stay in the centralized secrets store`
 - `Family (MK teacher, Maggie 9 CGM, Claire 7, John 4, sitter Christine Coburn)`
 
 **Examples that DO NOT belong in L1:**
